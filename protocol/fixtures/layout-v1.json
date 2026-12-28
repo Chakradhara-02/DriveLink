@@ -1,0 +1,10 @@
+{
+  "type": "layout",
+  "version": 1,
+  "id": 1,
+  "after_sequence": 20,
+  "mapping": {
+    "axes": {"steering": "Slider", "accelerator": "Y", "brake": "Z", "clutch": "Rz"},
+    "buttons": {"gear_down": 1, "gear_up": 2, "horn": 15, "left_indicator": 4, "right_indicator": 5, "headlights": 6, "parking_brake": 7, "cruise_control": 8, "camera": 0}
+  }
+}

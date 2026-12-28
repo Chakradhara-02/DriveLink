@@ -1,0 +1,4 @@
+{
+  "bridge_extension": [0.5, 0.75, -2],
+  "values": {"steering_effective": 0.5, "steering_input": 0.75, "displayed_gear": -2}
+}

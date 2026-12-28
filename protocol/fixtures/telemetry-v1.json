@@ -1,0 +1,15 @@
+{
+  "description": "Simulated SDK snapshot, with an attached trailer and a route",
+  "bridge_values": [20, 1350, 6, 240, 600, 90, 1, 0, 1, 0, 1, 0, 22, 0.04, 0.03, 0.02, 0.01, 0.05, 1, 0.12, 0.02, 0.03, 16093.44, 1800, 25],
+  "message": {
+    "type": "telemetry", "version": 1, "status": "live",
+    "values": {
+      "speed_mps": 20, "rpm": 1350, "gear": 6, "fuel_l": 240,
+      "fuel_capacity_l": 600, "coolant_c": 90, "engine_on": true,
+      "parking_brake": false, "left_indicator": true, "right_indicator": false,
+      "low_beam": true, "high_beam": false, "cruise_on": true, "cruise_mps": 22,
+      "truck_wear": 0.05, "trailer_wear": 0.12, "distance_m": 16093.44,
+      "eta_s": 1800, "speed_limit_mps": 25
+    }
+  }
+}

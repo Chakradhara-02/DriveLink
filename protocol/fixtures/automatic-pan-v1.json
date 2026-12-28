@@ -1,0 +1,8 @@
+{
+  "buttons": {"camera_left": 15, "camera_right": 16},
+  "commands": [
+    {"type": "automatic", "version": 1, "id": 5, "action": "pan", "target": "camera_left"},
+    {"type": "automatic", "version": 1, "id": 6, "action": "pan", "target": "camera_right"},
+    {"type": "automatic", "version": 1, "id": 7, "action": "pan", "target": "center"}
+  ]
+}

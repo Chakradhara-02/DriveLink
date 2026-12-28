@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drivelink-receiver"
+version = "0.1.0"
+description = "Windows desktop and command-line receivers for DriveLink"
+requires-python = ">=3.12,<3.15"
+dependencies = ["cryptography==51.0.1"]
+
+[project.optional-dependencies]
+desktop = ["PySide6-Essentials==6.12.1", "qrcode==8.2"]
+
+[project.scripts]
+drivelink-receiver = "drivelink_receiver.cli:main"
+
+[project.gui-scripts]
+drivelink-receiver-ui = "drivelink_receiver.desktop:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

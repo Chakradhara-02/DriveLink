@@ -1,0 +1,6 @@
+{
+  "bridge_extension": [0.85, 3.8, 1],
+  "fields": {"effective_brake": 0.85, "vertical_accel_mps2": 3.8, "transmission_mode": "automatic"},
+  "before": {"sample_ms": 1000, "speed_mps": 15.0, "engine_on": false, "displayed_gear": 0, "body_wear": 0.03, "effective_brake": 0.1, "vertical_accel_mps2": 0.2, "rpm": 1000},
+  "after": {"sample_ms": 1100, "speed_mps": 14.4, "engine_on": true, "displayed_gear": 1, "body_wear": 0.11, "effective_brake": 0.85, "vertical_accel_mps2": 3.8, "rpm": 2100}
+}
