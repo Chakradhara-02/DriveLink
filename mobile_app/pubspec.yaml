@@ -1,7 +1,7 @@
 name: drivelink
 description: "Android controller application for DriveLink."
 publish_to: 'none'
-version: 1.0.0-rc.1+4
+version: 1.0.0-rc.2+5
 
 environment:
   sdk: ^3.14.4

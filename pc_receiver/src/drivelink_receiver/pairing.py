@@ -66,6 +66,10 @@ class PairingAuthority:
         with self._lock:
             self._offer = None
 
+    def offer_seconds_remaining(self) -> float | None:
+        with self._lock:
+            return None if self._offer is None else max(0, self._expires - self._clock())
+
     def use_offer(self, token, *, consume: bool) -> bool:
         with self._lock:
             valid = (isinstance(token, str) and QR_TOKEN.fullmatch(token) is not None

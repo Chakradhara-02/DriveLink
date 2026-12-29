@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.2
+
+- Open pairing directly from the Windows receiver, including when it is stopped or listening only on the PC.
+- Remember the selected Windows adapter and save separate Wi-Fi and USB endpoints on Android.
+- Keep QR and manual pairing available when the discovery port is occupied. Hide used or expired QR codes.
+
 ## 1.0.0-rc.1
 
 - Prepared a production-signed ARM64 APK, portable Windows x64 receiver, and optional ETS2 telemetry package.

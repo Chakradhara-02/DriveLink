@@ -53,6 +53,27 @@ void main() {
       () => TrustedPc.decode({...stored.encode(), 'resume': 'bad'}),
       throwsFormatException,
     );
+    final oldEntry = stored.encode()..remove('usb');
+    expect(TrustedPc.decode(oldEntry).usb, isFalse);
+    expect(
+      () => TrustedPc.decode({...oldEntry, 'usb': 'yes'}),
+      throwsFormatException,
+    );
+    final wired = TrustedPc(
+      pc.name,
+      InternetAddress('192.168.42.25'),
+      48210,
+      pc.ticket,
+      usb: true,
+    );
+    await store.save([pc, wired]);
+    final endpoints = await store.load();
+    expect(endpoints.map((entry) => entry.encode()), [
+      pc.encode(),
+      wired.encode(),
+    ]);
+    await store.save([pc, pc]);
+    await expectLater(store.load(), throwsFormatException);
     await store.save([]);
     expect(await store.load(), isEmpty);
   });

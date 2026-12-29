@@ -167,6 +167,7 @@ class ReceiverWindow(QMainWindow):
         self._stopping = False
         self._closing = False
         self._qr_pending = False
+        self._restart_for_pairing = False
         self._last_render = None
         self.setWindowTitle("DriveLink Receiver")
         self.resize(1000, 730)
@@ -280,7 +281,7 @@ class ReceiverWindow(QMainWindow):
         self._pair_help = _label("", "muted")
         self._pair_help.setWordWrap(True)
         connect_layout.addWidget(self._pair_help)
-        self._pair_qr = action("Show pairing QR", self._show_pairing_qr, True)
+        self._pair_qr = action("Show pairing QR", self._start_pairing, True)
         self._copy_ticket = action("Copy pairing ticket", self._copy_pairing_ticket)
         self._code = _label("—", "metric")
         self._code.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -359,31 +360,44 @@ class ReceiverWindow(QMainWindow):
         return layout
 
     def _refresh_interfaces(self) -> None:
-        selected = self._interface.currentData()
+        adapter_role = Qt.ItemDataRole.UserRole + 1
+        selected = self._interface.currentData(adapter_role) or self._settings.value("network/adapter")
         addresses = self._local_addresses()
         self._interface.clear()
-        labels = {entry.ip().toString(): interface.humanReadableName()
-                  for interface in QNetworkInterface.allInterfaces() for entry in interface.addressEntries()}
+        self._interface.addItem("Choose Wi-Fi, Ethernet or USB adapter")
+        adapters = {entry.ip().toString(): (interface.name(), interface.humanReadableName())
+                    for interface in QNetworkInterface.allInterfaces() for entry in interface.addressEntries()}
         for address in addresses:
             if private_ipv4(address):
-                label = labels.get(address)
+                identifier, label = adapters.get(address, (address, ""))
                 self._interface.addItem(f"{label} · {address}" if label else address, address)
-        if selected:
-            index = self._interface.findData(selected)
-            if index >= 0:
-                self._interface.setCurrentIndex(index)
+                self._interface.setItemData(self._interface.count() - 1, identifier, adapter_role)
+        index = self._interface.findData(selected, adapter_role) if selected else -1
+        if index > 0:
+            self._interface.setCurrentIndex(index)
+        elif not selected and self._interface.count() == 2:
+            self._interface.setCurrentIndex(1)
         self._ipv4.setText("Local interfaces  " + ", ".join(addresses))
 
     def _start_pairing(self) -> None:
         if self._worker is not None:
-            self._show_pairing_qr()
+            if self._stopping or self._worker.receiver.tcp_port is None:
+                return
+            if self._allow_lan.isChecked():
+                self._show_pairing_qr()
+            else:
+                self._restart_for_pairing = True
+                self._stop_server()
             return
         self._refresh_interfaces()
+        self._allow_lan.setChecked(True)
         if not self._interface.currentData():
             self._navigation.button(4).click()
-            self.statusBar().showMessage("No private interface. Connect Wi-Fi or enable Android USB tethering.")
+            message = ("Choose the Windows adapter connected to your phone, then select Show pairing QR."
+                       if self._interface.count() > 1 else
+                       "No private adapter found. Connect Wi-Fi or enable USB tethering, then refresh interfaces.")
+            self.statusBar().showMessage(message)
             return
-        self._allow_lan.setChecked(True)
         self._qr_pending = True
         self._navigation.button(2).click()
         self._start_server()
@@ -491,7 +505,7 @@ class ReceiverWindow(QMainWindow):
             QApplication.clipboard().setText(self._worker.receiver.identity.ticket)
 
     def _show_pairing_qr(self) -> None:
-        if self._worker:
+        if self._worker and not self._stopping and self._worker.receiver.tcp_port is not None:
             dialog = PairingDialog(self._worker.receiver, self)
             dialog.exec()
             dialog.deleteLater()
@@ -529,6 +543,8 @@ class ReceiverWindow(QMainWindow):
     def _start_server(self) -> None:
         if self._worker is not None:
             return
+        if self._allow_lan.isChecked():
+            self._refresh_interfaces()
         addresses = self._local_addresses()
         lan_address = self._interface.currentData()
         try:
@@ -544,6 +560,8 @@ class ReceiverWindow(QMainWindow):
             return
         self._settings.setValue("tcp", config.tcp_port)
         self._settings.setValue("udp", config.udp_port)
+        if config.allow_lan:
+            self._settings.setValue("network/adapter", self._interface.currentData(Qt.ItemDataRole.UserRole + 1))
         self._ipv4.setText("Local IPv4  " + ", ".join(addresses))
         self._binding.setText(f"Listen on {config.host}")
         joystick = VJoyBackend(self._profile) if self._backend == "vjoy" else None
@@ -575,6 +593,10 @@ class ReceiverWindow(QMainWindow):
             self.statusBar().showMessage(
                 f"Receiver error: {worker.error}" if worker.error else "Receiver stopped"
             )
+            restart = self._restart_for_pairing
+            self._restart_for_pairing = False
+            if restart and not self._closing:
+                self._start_pairing()
         self._render(self._snapshot())
         messages = self._drain_logs()
         if messages:
@@ -614,13 +636,20 @@ class ReceiverWindow(QMainWindow):
         self._start.setEnabled(not active)
         self._stop.setEnabled(active and not self._stopping)
         self._copy_ticket.setEnabled(running and not self._stopping)
-        self._pair_qr.setEnabled(running and not self._stopping and self._allow_lan.isChecked())
+        lan = running and self._allow_lan.isChecked()
+        can_pair = not active or (running and not self._stopping)
+        self._pair_qr.setEnabled(can_pair)
         for control in (self._tcp, self._udp, self._allow_lan, self._interface, self._rescan, self._import_profile):
             control.setEnabled(not active)
-        self._quick_pair.setText("Show pairing QR" if running else "Start LAN and show QR")
-        self._quick_pair.setEnabled(not active or (running and not self._stopping and self._allow_lan.isChecked()))
-        self._pair_help.setText("QR codes expire after two minutes." if self._pair_qr.isEnabled() else
-                                "Start the receiver with Allow LAN connections enabled to generate a QR code.")
+        self._quick_pair.setText("Switch to LAN and show QR" if running and not lan else "Show pairing QR")
+        self._pair_qr.setText(self._quick_pair.text())
+        self._quick_pair.setEnabled(can_pair)
+        if lan:
+            pairing_hint = ("QR codes expire after two minutes." if self._worker.receiver.discovery_port else
+                            "Discovery port in use. Use the QR or pairing ticket.")
+            self._pair_help.setText(f"PC address  {self._interface.currentData()}:{snapshot.tcp_port} · {pairing_hint}")
+        else:
+            self._pair_help.setText("Show pairing QR starts the receiver on a private network adapter.")
         self._connection_help.setText("Inputs are live." if snapshot.device else (
             "Open PC connection on Android to pair." if running else "Start locally or open a private LAN session for Android."))
         self._profile_summary.setText(f"Device {self._profile.device} · {sum(bool(button) for button in self._profile.buttons)} mapped buttons")

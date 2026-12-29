@@ -4,11 +4,11 @@ DriveLink is an Android-to-Windows wireless controller project for steering, joy
 
 ## Install on Android
 
-Scan with your phone’s camera to open the GitHub release. Sign in to a GitHub account with repository access, then download the **Android ARM64 APK** under **Assets**. The 1.0 release candidate is production-signed and supports ARM64 phones running Android 7.0 or later. If you have a debug build installed, export any controller profiles you want to keep before removing it. [Installation and signing notes](docs/release.md).
+Scan with your phone’s camera to download the signed **DriveLink 1.0.0-rc.2 Android APK** directly from GitHub. It supports ARM64 phones running Android 7.0 or later. If you have a debug build installed, export any controller profiles you want to keep before removing it. [Installation and signing notes](docs/release.md).
 
-[![Scan to download DriveLink for Android](docs/install-qr.png)](https://github.com/Chakradhara-02/DriveLink/releases/tag/v1.0.0-rc.1)
+[![Scan to download DriveLink for Android](docs/install-qr.png)](https://github.com/Chakradhara-02/DriveLink/releases/download/v1.0.0-rc.2/DriveLink-1.0.0-rc.2-Android-arm64.apk)
 
-[Open the 1.0 release candidate](https://github.com/Chakradhara-02/DriveLink/releases/tag/v1.0.0-rc.1)
+[View the Windows receiver and all release downloads](https://github.com/Chakradhara-02/DriveLink/releases/tag/v1.0.0-rc.2)
 
 The Android app finds receivers when you open **PC connection**. Pair by scanning the Windows receiver’s expiring QR code or by entering its IPv4 address, TCP port, and pairing ticket. After the first successful pairing, tap the trusted PC to connect again. DriveLink retries interrupted connections and clears active controls when a session ends. Controller input uses vJoy or the Mock backend. [Windows vJoy guide](docs/vjoy-windows.md).
 
@@ -61,7 +61,7 @@ Choose the output backend under **Controller diagnostics**, then set the TCP and
 uv run --locked --extra desktop python -m drivelink_receiver.demo_client --tcp-port 48100
 ```
 
-For Android, enable **Allow LAN connections**, select the PC’s private Wi-Fi or Ethernet interface, and start the receiver. Select **Show pairing QR** on Windows and **Scan pairing QR** on Android. A QR code expires after two minutes and can be used once. The PC connection screen also supports manual entry and camera permission fallback. Trusted PCs remain available across app and receiver restarts for up to 90 days from pairing. Allow Windows Firewall access on private networks only and keep router port forwarding disabled.
+In Windows DriveLink Receiver, open **Pairing** and select **Show pairing QR**. If prompted, select the private adapter that connects to your phone in **Settings**, then return to Pairing. If the receiver is already running in local-only mode, select **Switch to LAN and show QR**. On Android, open **PC connection**, choose Wi-Fi or USB tethering, and select **Scan pairing QR**. A pairing QR code expires after two minutes and can be used once. Use **Copy pairing ticket** and the displayed PC address if the camera is unavailable. Trusted connections are saved separately for Wi-Fi and USB and remain valid for up to 90 days from pairing. Allow Windows Firewall access on private networks only and keep router port forwarding disabled.
 
 For headless LAN operation, replace the example address with the PC’s actual private IPv4 address. The manual pairing ticket appears in the terminal.
 

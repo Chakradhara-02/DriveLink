@@ -45,8 +45,10 @@ class _QrPairingScreenState extends State<QrPairingScreen> {
         _scanned = true;
         Navigator.pop(context, pairing);
         return;
-      } on FormatException catch (error) {
-        if (_message != error.message) setState(() => _message = error.message);
+      } on FormatException {
+        const message =
+            'Use the QR from Windows Receiver → Pairing. The download QR opens GitHub.';
+        if (_message != message) setState(() => _message = message);
       }
     }
   }

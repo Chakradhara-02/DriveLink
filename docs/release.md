@@ -14,7 +14,7 @@ flutter test --no-pub
 flutter build apk --release --split-per-abi --target-platform android-arm64 --no-pub
 .\tool\sign_release.ps1 `
   -UnsignedApk build/app/outputs/flutter-apk/app-arm64-v8a-release.apk `
-  -OutputApk ../build/release/DriveLink-1.0.0-rc.1-Android-arm64.apk
+  -OutputApk ../build/release/DriveLink-1.0.0-rc.2-Android-arm64.apk
 ```
 
 The owner’s signing materials live under `%LOCALAPPDATA%\DriveLink\Signing`. The production PKCS#12 file and its password are required for future updates. The XML password backup created on this computer is encrypted for the current Windows account and computer. Back up the keystore and retain its password separately in a secure backup that can be restored on another PC. Keep both outside the repository and release downloads.
@@ -29,7 +29,7 @@ Use 64-bit Python 3.13 on Windows. The portable build is checked launchable befo
 Set-Location pc_receiver
 uv sync --locked --python 3.13 --extra desktop --extra package
 uv run --locked --extra desktop python -m unittest discover -s tests -v
-.\release\build-portable.ps1 -Version '1.0.0-rc.1'
+.\release\build-portable.ps1 -Version '1.0.0-rc.2'
 ```
 
 Extract the ZIP before starting **DriveLink Receiver.exe**. Keep the `_internal` folder alongside the executable. To add live game telemetry, use the optional plugin and the matching installer directions. [ETS2 telemetry setup](ets2-telemetry.md).

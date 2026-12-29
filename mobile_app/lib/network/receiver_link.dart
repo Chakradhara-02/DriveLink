@@ -165,7 +165,7 @@ class ReceiverLink {
     while (_generation == generation) {
       final reconnectHelp = target.rediscover
           ? 'Check LAN mode, Wi-Fi and Windows Firewall.'
-          : 'Check USB tethering, the cable, and the receiver’s USB adapter.';
+          : 'Check USB tethering and the cable. If the USB address changed, scan a fresh QR.';
       var reason = 'Connection interrupted. $reconnectHelp';
       try {
         await _session(generation, target);
@@ -346,7 +346,15 @@ class ReceiverLink {
         );
       }
       if (target.ticket.trusted) {
-        onTrusted?.call(TrustedPc(target.name, address, port, target.ticket));
+        onTrusted?.call(
+          TrustedPc(
+            target.name,
+            address,
+            port,
+            target.ticket,
+            usb: !target.rediscover,
+          ),
+        );
       }
       onInputReset?.call();
       _connected = true;

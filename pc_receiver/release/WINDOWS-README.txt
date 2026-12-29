@@ -8,8 +8,8 @@ signed Windows x64 vJoy driver separately, then configure device 1 with X, Y, Z
 and 16 buttons. Use 14 buttons if camera swipe is disabled. Under Controller,
 open Controller diagnostics to select vJoy and check capabilities.
 
-On a private Wi-Fi or USB tethered network, select the matching adapter in
-Settings, enable LAN, and start the receiver. Open Pairing to show the QR code.
+On a private Wi-Fi or USB tethered network, open Pairing and select Show
+pairing QR. If prompted, select the adapter connected to your phone in Settings.
 The default ports are TCP 48100, UDP 48101, and discovery UDP 48102.
 
 The receiver is portable and its executable is unsigned. This archive does

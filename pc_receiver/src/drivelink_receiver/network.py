@@ -1,5 +1,6 @@
 import asyncio
 import contextlib
+import errno
 import logging
 import secrets
 import socket
@@ -145,13 +146,7 @@ class Receiver:
                 )
                 discovery = None
                 try:
-                    discovery, _ = await loop.create_datagram_endpoint(
-                        lambda: _Discovery(self, self._config),
-                        local_addr=("0.0.0.0" if self._config.allow_lan else self._config.host,
-                                    self._config.discovery_port),
-                        family=socket.AF_INET,
-                    )
-                    self.discovery_port = discovery.get_extra_info("sockname")[1]
+                    discovery = await self._start_discovery(loop)
                     self._joystick.start()
                     await server.start_serving()
                     self._tcp_port = server.sockets[0].getsockname()[1]
@@ -159,7 +154,6 @@ class Receiver:
                     self._publish()
                     logger.info("TCP listening on %s:%d", self._config.host, self._tcp_port)
                     logger.info("UDP listening on %s:%d", self._config.host, self._udp_port)
-                    logger.info("Discovery listening on UDP %d", self.discovery_port)
                     while not stop.is_set():
                         if self._output_error is not None:
                             raise BackendError(f"Controller output stopped: {self._output_error}") from self._output_error
@@ -200,6 +194,24 @@ class Receiver:
             finally:
                 self._published = None
                 self.snapshots.publish(ReceiverSnapshot(driver_status=self._joystick.status))
+
+    async def _start_discovery(self, loop: asyncio.AbstractEventLoop) -> asyncio.DatagramTransport | None:
+        try:
+            transport, _ = await loop.create_datagram_endpoint(
+                lambda: _Discovery(self, self._config),
+                local_addr=("0.0.0.0" if self._config.allow_lan else self._config.host,
+                            self._config.discovery_port),
+                family=socket.AF_INET,
+            )
+        except OSError as error:
+            if error.errno != errno.EADDRINUSE and getattr(error, "winerror", None) != 10048:
+                raise
+            logger.warning("Discovery UDP port %d is in use. Scan the pairing QR or enter the address manually.",
+                           self._config.discovery_port)
+            return None
+        self.discovery_port = transport.get_extra_info("sockname")[1]
+        logger.info("Discovery listening on UDP %d", self.discovery_port)
+        return transport
 
     def _accept_control(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         if len(self._control_tasks) >= 8 or not self._config.accepts(writer.get_extra_info("peername")[0]):

@@ -130,16 +130,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
 
   void _connectSaved(TrustedPc pc) {
     if (_usb) {
-      final address = InternetAddress.tryParse(_host.text.trim());
-      final port = int.tryParse(_port.text.trim());
-      if (address == null || port == null) {
-        setState(
-          () => _error =
-              'Enter the Windows USB adapter IPv4 address and TCP port.',
-        );
-        return;
-      }
-      _start(address, port, pc.ticket, name: pc.name);
+      _start(pc.address, pc.port, pc.ticket, name: pc.name);
       return;
     }
     final match = _receivers
@@ -199,6 +190,8 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
               setState(() {
                 _usb = index == 1;
                 _host.clear();
+                _port.text = '48100';
+                _ticket.clear();
                 _receiverName = null;
                 _error = null;
               });
@@ -210,7 +203,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'Connect a data cable and enable USB tethering in Android Settings. In DriveLink Receiver → Settings, refresh interfaces, choose the USB adapter and enable LAN. Start the server, then scan its QR or enter the USB adapter address.',
+                'Enable USB tethering on Android. On Windows, select the USB adapter and show its pairing QR. If the adapter address changes, scan a fresh QR.',
               ),
             ),
           if (Platform.isAndroid)
@@ -223,12 +216,12 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
             valueListenable: widget.trusted,
             builder: (_, saved, _) => Column(
               children: [
-                for (final pc in saved)
+                for (final pc in saved.where((pc) => pc.usb == _usb))
                   ListTile(
                     leading: const Icon(Icons.verified_user_outlined),
                     title: Text(pc.name),
                     subtitle: Text(
-                      'Trusted · ${pc.address.address}:${pc.port}',
+                      'Trusted · ${pc.usb ? 'USB' : 'Wi-Fi'} · ${pc.address.address}:${pc.port}',
                     ),
                     onTap: () => _connectSaved(pc),
                     trailing: IconButton(
@@ -265,6 +258,8 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
                 setState(() => _error = null);
               },
             ),
+          const SizedBox(height: 12),
+          _connectionStatus(),
           const SizedBox(height: 12),
           Panel(
             child: Column(
@@ -331,33 +326,33 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          ValueListenableBuilder(
-            valueListenable: widget.status,
-            builder: (context, value, _) => Panel(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(switch (value.status) {
-                    LinkStatus.connected =>
-                      value.latency == null
-                          ? 'Connected'
-                          : 'Connected · ${value.latency!.round()} ms RTT',
-                    LinkStatus.connecting => 'Pairing',
-                    LinkStatus.retrying => 'Reconnecting',
-                    LinkStatus.rejected => 'Pairing rejected',
-                    LinkStatus.offline => 'Disconnected',
-                  }),
-                  if (value.message != null) Text(value.message!),
-                  if (value.status != LinkStatus.offline)
-                    TextButton(
-                      onPressed: widget.link.stop,
-                      child: const Text('Disconnect'),
-                    ),
-                ],
-              ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _connectionStatus() => ValueListenableBuilder(
+    valueListenable: widget.status,
+    builder: (context, value, _) => Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(switch (value.status) {
+            LinkStatus.connected =>
+              value.latency == null
+                  ? 'Connected'
+                  : 'Connected · ${value.latency!.round()} ms RTT',
+            LinkStatus.connecting => 'Pairing',
+            LinkStatus.retrying => 'Reconnecting',
+            LinkStatus.rejected => 'Pairing rejected',
+            LinkStatus.offline => 'Disconnected',
+          }),
+          if (value.message != null) Text(value.message!),
+          if (value.status != LinkStatus.offline)
+            TextButton(
+              onPressed: widget.link.stop,
+              child: const Text('Disconnect'),
             ),
-          ),
         ],
       ),
     ),

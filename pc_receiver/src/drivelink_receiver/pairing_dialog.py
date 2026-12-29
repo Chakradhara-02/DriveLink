@@ -1,12 +1,9 @@
 from math import ceil
-from time import monotonic
 
 import qrcode
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QPainter, QPixmap
 from PySide6.QtWidgets import QDialog, QLabel, QPushButton, QVBoxLayout
-
-from .pairing import QR_LIFETIME
 
 
 def qr_pixmap(payload: str) -> QPixmap:
@@ -31,7 +28,7 @@ class PairingDialog(QDialog):
     def __init__(self, receiver, parent=None):
         super().__init__(parent)
         self._receiver = receiver
-        self._expires = 0.0
+        self._showing_code = False
         self.setWindowTitle("Pair DriveLink Android")
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel("On your phone, open PC connection and select Scan pairing QR."))
@@ -51,20 +48,24 @@ class PairingDialog(QDialog):
     def _generate(self):
         try:
             self._image.setPixmap(qr_pixmap(self._receiver.pairing_qr()))
-            self._expires = monotonic() + QR_LIFETIME
+            self._showing_code = True
         except ValueError as error:
             self._image.clear()
-            self._expires = 0
+            self._showing_code = False
             self._status.setText(str(error))
         else:
             self._refresh()
 
     def _refresh(self):
-        if not self._expires:
+        if not self._showing_code:
             return
-        remaining = max(0, ceil(self._expires - monotonic()))
+        remaining = self._receiver.pairing.offer_seconds_remaining()
         if remaining:
-            self._status.setText(f"Single use · expires in {remaining} s")
-        else:
-            self._image.clear()
-            self._status.setText("Code expired. Generate a new code to pair.")
+            self._status.setText(f"Single use · expires in {ceil(remaining)} s")
+            return
+        self._showing_code = False
+        self._image.clear()
+        self._status.setText(
+            "Code used or no longer available. Generate a new code to pair."
+            if remaining is None else "Code expired. Generate a new code to pair."
+        )

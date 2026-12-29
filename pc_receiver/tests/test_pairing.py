@@ -1,5 +1,6 @@
 import asyncio
 import json
+import socket
 import tempfile
 import unittest
 from pathlib import Path
@@ -23,14 +24,18 @@ class PairingTests(unittest.TestCase):
         with patch('drivelink_receiver.pairing.secrets.token_hex', return_value=FIXTURE['token']):
             qr = pairing.issue(FIXTURE['host'], FIXTURE['port'], FIXTURE['pin'])
         self.assertEqual(qr, FIXTURE['qr'])
+        self.assertEqual(pairing.offer_seconds_remaining(), QR_LIFETIME)
         instant = QR_LIFETIME - 1
+        self.assertEqual(pairing.offer_seconds_remaining(), 1)
         self.assertTrue(pairing.use_offer(FIXTURE['token'], consume=False))
         instant += 1
+        self.assertEqual(pairing.offer_seconds_remaining(), 0)
         self.assertFalse(pairing.use_offer(FIXTURE['token'], consume=True))
         first = parse_qs(urlsplit(pairing.issue(FIXTURE['host'], FIXTURE['port'], FIXTURE['pin'])).query)['token'][0]
         second = parse_qs(urlsplit(pairing.issue(FIXTURE['host'], FIXTURE['port'], FIXTURE['pin'])).query)['token'][0]
         self.assertFalse(pairing.use_offer(first, consume=True))
         self.assertTrue(pairing.use_offer(second, consume=True))
+        self.assertIsNone(pairing.offer_seconds_remaining())
         self.assertFalse(pairing.use_offer(second, consume=True))
 
     def test_trust_expires_and_new_authority_cannot_accept_it(self):
@@ -44,6 +49,15 @@ class PairingTests(unittest.TestCase):
 
 
 class TrustedConnectionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_discovery_port_conflict_keeps_control_pairing_available(self):
+        with tempfile.TemporaryDirectory() as folder, socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as busy:
+            busy.bind((LOOPBACK, 0))
+            config = ListenerConfig(0, 0, discovery_port=busy.getsockname()[1])
+            receiver = Receiver(config, settings=Path(folder))
+            reply = await self._pair(receiver, {"code": receiver.identity.code})
+            self.assertEqual(reply["type"], "welcome")
+            self.assertIsNone(receiver.discovery_port)
+
     async def test_qr_and_resume_across_receiver_restart_over_tls(self):
         with tempfile.TemporaryDirectory() as folder:
             settings = Path(folder)

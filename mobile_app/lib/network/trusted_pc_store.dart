@@ -35,7 +35,7 @@ class TrustedPcStore {
     final pcs = (json['pcs'] as List)
         .map(TrustedPc.decode)
         .toList(growable: false);
-    if (pcs.map((pc) => pc.ticket.fingerprint).toSet().length != pcs.length) {
+    if (pcs.map((pc) => pc.key).toSet().length != pcs.length) {
       throw const FormatException('Duplicate trusted PC.');
     }
     return pcs;

@@ -1,4 +1,4 @@
-param([string] $Version = '1.0.0-rc.1')
+param([string] $Version = '1.0.0-rc.2')
 
 $ErrorActionPreference = 'Stop'
 if ($Version -notmatch '^[0-9A-Za-z.-]+$') { throw 'Invalid release version.' }

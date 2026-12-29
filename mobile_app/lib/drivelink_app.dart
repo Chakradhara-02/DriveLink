@@ -149,9 +149,7 @@ class _DriveLinkAppState extends State<DriveLinkApp> {
   }
 
   void _rememberPc(TrustedPc pc) => _changeTrusted((saved) {
-    final matching = saved
-        .where((entry) => entry.ticket.fingerprint == pc.ticket.fingerprint)
-        .firstOrNull;
+    final matching = saved.where((entry) => entry.key == pc.key).firstOrNull;
     if (matching != null &&
         matching.address == pc.address &&
         matching.port == pc.port &&
@@ -160,16 +158,12 @@ class _DriveLinkAppState extends State<DriveLinkApp> {
     }
     return [
       pc,
-      ...saved.where(
-        (entry) => entry.ticket.fingerprint != pc.ticket.fingerprint,
-      ),
+      ...saved.where((entry) => entry.key != pc.key),
     ].take(10).toList();
   });
 
   void _forgetPc(TrustedPc pc) => _changeTrusted(
-    (saved) => saved
-        .where((entry) => entry.ticket.fingerprint != pc.ticket.fingerprint)
-        .toList(),
+    (saved) => saved.where((entry) => entry.key != pc.key).toList(),
   );
 
   void _changeTrusted(List<TrustedPc> Function(List<TrustedPc>) change) {
