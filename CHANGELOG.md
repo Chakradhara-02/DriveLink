@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-rc.1
+
+- Prepared a production-signed ARM64 APK, portable Windows x64 receiver, and optional ETS2 telemetry package.
+- Removed debug signing from Android release builds and documented production-key backup and debug-to-release migration.
+- Avoided redundant Qt meter writes when the displayed values are unchanged.
+- Compressed the Android home artwork for the optimized release APK.
+
 ## 0.2.1 cockpit and receiver redesign
 
 - Updated the mobile graphite theme and made the ETS2 automatic cockpit the primary launch action. Retained alternate controller modes, calibration, layouts, and haptics.

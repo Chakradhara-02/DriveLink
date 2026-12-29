@@ -134,10 +134,18 @@ class AxisDisplay(QWidget):
         return bar
 
     def update_value(self, value: float) -> None:
-        self._value.setText(f"{value:+.2f}" if self._signed else f"{value:.0%}")
-        self._bar.setValue(round(max(0, value) * 100))
+        text = f"{value:+.2f}" if self._signed else f"{value:.0%}"
+        if self._value.text() != text:
+            self._value.setText(text)
+        self._update_bar(self._bar, value)
         if self._signed:
-            self._left.setValue(round(max(0, -value) * 100))
+            self._update_bar(self._left, -value)
+
+    @staticmethod
+    def _update_bar(bar: QProgressBar, value: float) -> None:
+        position = round(max(0, value) * 100)
+        if bar.value() != position:
+            bar.setValue(position)
 
 
 class ReceiverWindow(QMainWindow):

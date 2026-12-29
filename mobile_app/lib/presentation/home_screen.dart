@@ -159,7 +159,7 @@ class _TruckHero extends StatelessWidget {
               children: [
                 Positioned.fill(
                   child: Image.asset(
-                    'assets/truck-hero.png',
+                    'assets/truck-hero.webp',
                     fit: BoxFit.cover,
                     alignment: Alignment.centerRight,
                     excludeFromSemantics: true,

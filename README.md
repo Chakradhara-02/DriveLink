@@ -4,11 +4,11 @@ DriveLink is an Android-to-Windows wireless controller project for steering, joy
 
 ## Install on Android
 
-Scan with your phone’s camera to open the GitHub release. Sign in to a GitHub account with repository access, then download **DriveLink-0.2.1-debug.apk** under **Assets**. This is a debug-signed testing build for Android 7.0 and later. If Android prompts, allow your browser or file manager to install the downloaded APK.
+Scan with your phone’s camera to open the GitHub release. Sign in to a GitHub account with repository access, then download the **Android ARM64 APK** under **Assets**. The 1.0 release candidate is production-signed and supports ARM64 phones running Android 7.0 or later. If you have a debug build installed, export any controller profiles you want to keep before removing it. [Installation and signing notes](docs/release.md).
 
-[![Scan to download DriveLink for Android](docs/install-qr.png)](https://github.com/Chakradhara-02/DriveLink/releases/tag/v0.2.1)
+[![Scan to download DriveLink for Android](docs/install-qr.png)](https://github.com/Chakradhara-02/DriveLink/releases/tag/v1.0.0-rc.1)
 
-[Open the Android release](https://github.com/Chakradhara-02/DriveLink/releases/tag/v0.2.1)
+[Open the 1.0 release candidate](https://github.com/Chakradhara-02/DriveLink/releases/tag/v1.0.0-rc.1)
 
 The Android app finds receivers when you open **PC connection**. Pair by scanning the Windows receiver’s expiring QR code or by entering its IPv4 address, TCP port, and pairing ticket. After the first successful pairing, tap the trusted PC to connect again. DriveLink retries interrupted connections and clears active controls when a session ends. Controller input uses vJoy or the Mock backend. [Windows vJoy guide](docs/vjoy-windows.md).
 
@@ -44,6 +44,8 @@ flutter build apk --debug
 The installable test build is written to `mobile_app\build\app\outputs\flutter-apk\app-debug.apk`. It is debug-signed. Use a profile build to measure frame rate on a physical phone. [Device testing guide](docs/device-testing.md).
 
 ## Run the Windows receiver
+
+For the portable build, download the **Windows x64 ZIP** from the release, extract the whole archive, and run **DriveLink Receiver.exe**. The portable build includes the receiver’s dependencies. vJoy and the optional ETS2 telemetry plugin are separate. [Windows package and release checks](docs/release.md).
 
 Use 64-bit CPython 3.12–3.14 on Windows. These PowerShell commands use `uv` and install the locked desktop dependencies, including PySide6 and the QR renderer. Close an older DriveLink receiver before updating its environment.
 

@@ -1,5 +1,11 @@
 # DriveLink performance and reliability audit
 
+## 1.0.0-rc.1 release verification
+
+Six-second Windows IPv4 loopback runs on the same Ryzen 5 7535HS used the Mock backend. The Dart sender configured at 60 Hz applied **59.30 updates/s** with **0% loss**, **22 ms p95 TLS RTT**, and **149.9 µs p95 receiver processing**. The receiver used **2.60% of one logical core** in that run. The same client applied **10.04 updates/s** idle, with **0.96% of one logical core**. These short runs included background build and emulator activity and do not establish handheld frame rate or game latency.
+
+Simulated UDP loss and jitter reduced the applied rate to **44.46 updates/s**. The separate outage case reset after **1.50 s** and the benchmark client reconnected after **1.82 s**. The release dashboard skips identical Qt meter writes. The Android home artwork moved from a 2.19 MB PNG to a 178 KB WebP. The production APK uses an ARM64-only AOT build with Flutter icon tree shaking.
+
 ## 0.2.0 gameplay test follow-up
 
 A five-second Windows loopback run on an AMD Ryzen 5 7535HS used the production Dart sender at a configured 60 Hz and the Mock backend. The receiver accepted all 296 packets at **59.24 Hz**. TLS probe RTT was **2 ms median** and **12 ms p95**. Inter-arrival time was **24.89 ms p95**, processing was **142 µs p95**, and receiver CPU use averaged **1.88% of one logical core**. Peak receiver RSS was **40.33 MiB**. Idle updates averaged **10.01 Hz**.
